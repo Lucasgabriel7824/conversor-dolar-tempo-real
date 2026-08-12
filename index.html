@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Dólar 💵</title>
+    <style>
+        body {
+            background-color: #04d361;
+            color: #ffffff;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .box {
+            background-color: #2d2e2d;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            width: 300px;
+        }
+        h2 { color: #04d361; margin-top: 0; }
+        .campo { margin: 20px 0; text-align: left; }
+        label { display: block; margin-bottom: 8px; color: white; }
+        input {
+            width: 100%;
+            padding: 12px;
+            background-color: #121214;
+            border: 2px solid #ffffff;
+            border-radius: 6px;
+            color: white;
+            font-size: 18px;
+            box-sizing: border-box;
+        }
+        input:focus { border-color: #04d361; outline: none; }
+        .info { font-size: 12px; color: white; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h2>Conversor de Dólar 💵</h2>
+        <p style="font-size: 14px; color: white;">Desenvolvido por Lucas Gabriel Machado</p>
+        <div class="campo">
+            <label>Valor em Dólar (USD):</label>
+            <input type="number" id="usd-input" value="1">
+        </div>
+
+        <div class="campo">
+            <label>Valor em Real (BRL):</label>
+            <input type="number" id="brl-input" readonly>
+        </div>
+
+        <div id="info-taxa" class="info">Carregando cotação em tempo real...</div>
+    </div>
+
+    <script>
+        const usdInput = document.getElementById('usd-input');
+        const brlInput = document.getElementById('brl-input');
+        const infoTaxa = document.getElementById('info-taxa');
+
+        // VALOR PADRÃO RESERVA: Se a internet falhar, ele usa esse aqui!
+        let valorDolarHoje = 5.17; 
+
+        // Função que faz a conta de multiplicar
+        function calcularConversao() {
+            const qtdDolar = parseFloat(usdInput.value);
+            
+            if (isNaN(qtdDolar) || qtdDolar <= 0) {
+                brlInput.value = "";
+                return;
+            }
+
+            const resultado = qtdDolar * valorDolarHoje;
+            brlInput.value = resultado.toFixed(2);
+        }
+
+        // Função que vai na internet buscar o preço real atualizado
+        async function buscarPrecoReal() {
+            try {
+                const resposta = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL');
+                const dados = await resposta.json();
+                
+                // Atualiza a variável com o valor real da internet
+                valorDolarHoje = parseFloat(dados.USDBRL.bid);
+                
+                infoTaxa.innerText = `1 USD = R$ ${valorDolarHoje.toFixed(2)} (Conectado ao vivo)`;
+                calcularConversao();
+            } catch (erro) {
+                // Se der erro de rede, ele avisa mas continua funcionando com o valor reserva!
+                infoTaxa.innerText = `Modo Simulação: 1 USD = R$ ${valorDolarHoje.toFixed(2)}`;
+                calcularConversao();
+            }
+        }
+
+        // Roda as funções assim que a página abre
+        buscarPrecoReal();
+
+        // Faz o cálculo mudar na hora enquanto você digita
+        usdInput.addEventListener('input', calcularConversao);
+    </script>
+</body>
+</html>
